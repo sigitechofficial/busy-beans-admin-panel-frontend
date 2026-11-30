@@ -48,7 +48,9 @@ if (!CURRENT) {
   error_toaster("❌ Invalid environment:", ENV);
 }
 
-export const BASE_URL = CURRENT?.BASE_URL || "";
+// NEXT_PUBLIC_BASE_URL (API origin with trailing slash) overrides the preset per deployment,
+// e.g. when the stage admin is pointed at the AWS stage backend.
+export const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || CURRENT?.BASE_URL || "";
 export const STRIPE_PUBLIC_KEY = CURRENT?.STRIPE_PUBLIC_KEY || "";
 export const RETURN_URL = CURRENT?.RETURN_URL || "";
 // Origin only (no path); NEXT_PUBLIC_CAMPAIGN_BUILDER_URL overrides per deployment.

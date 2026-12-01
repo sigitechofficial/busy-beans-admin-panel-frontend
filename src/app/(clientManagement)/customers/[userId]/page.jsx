@@ -23,6 +23,7 @@ import { CiMenuBurger } from "react-icons/ci";
 import { hasPermission } from "@/utilities/Permission";
 import { canManageOrderInvoice, isLocalPartnerOrder } from "@/utilities/subAdminNav";
 import CustomerTransactionalEmails from "@/components/ui/CustomerTransactionalEmails";
+import MergeCustomerDialog from "@/components/customer/MergeCustomerDialog";
 
 function CustomerDetails() {
   const { userId } = useParams();
@@ -119,6 +120,7 @@ function CustomerDetails() {
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [isDisable, setIsDisable] = useState(false);
+  const [mergeOpen, setMergeOpen] = useState(false);
 
   const [userData, setUserData] = useState({
     edit: false,
@@ -715,6 +717,10 @@ function CustomerDetails() {
               >
                 Edit Customer
               </li>
+            )}
+
+            {userType === "admin" && !isEmployee && !isSubAdmin && (
+              <li onClick={() => setMergeOpen(true)}>Merge Customer</li>
             )}
 
             {(hasPermission("customer_delete") || hasPermission("selected-customer_delete")) && (
@@ -1500,6 +1506,9 @@ function CustomerDetails() {
         </Dialog>
       <div className="px-6 2xl:px-12 pb-10">
         <AuditHistory path="customer" id={userId} title="Customer history" />
+        {userType === "admin" && !isEmployee && !isSubAdmin && (
+          <MergeCustomerDialog visible={mergeOpen} onHide={() => setMergeOpen(false)} sourceId={Number(userId)} />
+        )}
       </div>
     </div>
   );

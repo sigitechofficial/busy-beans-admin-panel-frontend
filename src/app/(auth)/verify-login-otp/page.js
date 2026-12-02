@@ -10,6 +10,7 @@ import { broadcastEmployeeStripeConnected } from "@/utilities/stripeSyncChannel"
 import { getDefaultLandingPath } from "@/utilities/subAdminNav";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { saveTrustedDeviceToken } from "@/utilities/trustedDevice";
 
 const getTypeSuffix = (loginType) => {
   if (loginType === "sales-rep") return "/sales-rep";
@@ -21,6 +22,7 @@ export default function VerifyLoginOtp() {
   const router = useRouter();
   const [timer, setTimer] = useState(60);
   const [loader, setLoader] = useState(false);
+  const [rememberDevice, setRememberDevice] = useState(true);
   const inputRefs = useRef([]);
 
   const loginOtpUserId =
@@ -33,6 +35,8 @@ export default function VerifyLoginOtp() {
       : "login";
   const loginOtpType =
     typeof window !== "undefined" ? localStorage.getItem("loginOtpType") : "";
+  // Two-factor sign-in (code after every new-device login) vs. unlock after wrong passwords.
+  const isTwoFactor = loginOtpContext === "login_2fa";
 
   const clearLoginOtpCache = () => {
     localStorage.removeItem("loginOtpUserId");
@@ -78,11 +82,15 @@ export default function VerifyLoginOtp() {
         context: loginOtpContext || "login",
         tokenId: localStorage.getItem("devToken"),
         entity: localStorage.getItem("loginOtpEntity") || undefined,
+        rememberDevice: isTwoFactor ? rememberDevice : undefined,
       });
 
       if (res?.data?.status === "success" || res?.data?.status === true) {
         const loginType = loginOtpType || "admin";
         const user = res?.data?.data?.user || {};
+        if (res?.data?.data?.trustedDeviceToken) {
+          saveTrustedDeviceToken(res.data.data.trustedDeviceToken, res?.data?.data?.trustedDeviceDays || 30);
+        }
         localStorage.setItem("accessToken", res?.data?.data?.token || "");
         localStorage.setItem("loginStatus", true);
         localStorage.setItem(
@@ -270,7 +278,7 @@ export default function VerifyLoginOtp() {
         ) : (
           <div className="space-y-4 sm:space-y-6 w-full min-w-0 max-w-full sm:w-11/12 md:w-[70%] lg:w-3/5 px-1 sm:px-0">
             <p className="font-satoshi text-white font-black text-xl sm:text-2xl lg:text-3xl text-center">
-              Verify Login OTP
+              {isTwoFactor ? "Two-step verification" : "Verify Login OTP"}
             </p>
             <p className="font-normal text-center text-white/60 font-satoshi text-sm sm:text-base break-words">
               Please enter the 4 digit code sent to {loginOtpEmail}
@@ -303,6 +311,17 @@ export default function VerifyLoginOtp() {
                     />
                   ))}
                 </div>
+                {isTwoFactor && (
+                  <label className="flex items-center justify-center gap-2 text-white/80 text-sm sm:text-base cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberDevice}
+                      onChange={(e) => setRememberDevice(e.target.checked)}
+                      className="h-4 w-4 accent-theme"
+                    />
+                    Remember this device for 30 days
+                  </label>
+                )}
                 <div className="space-y-2 [&>p]:text-center flex justify-center flex-col items-center">
                   <p className="text-white/60 text-sm sm:text-base">
                     00:{timer < 10 ? `0${timer}` : timer}

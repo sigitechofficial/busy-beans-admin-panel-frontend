@@ -8,6 +8,7 @@ import Loader from "@/components/ui/Loader";
 import MiniLoader from "@/components/ui/MiniLoader";
 import OrderCard from "@/components/ui/OrderCard";
 import TrackOrder from "@/components/ui/TrackOrder";
+import InvoiceEmailTracking from "@/components/order/InvoiceEmailTracking";
 import ErrorHandler from "@/utilities/ErrorHandler";
 import GetAPI from "@/utilities/GetAPI";
 import { PatchAPI } from "@/utilities/PatchAPI";
@@ -47,6 +48,7 @@ export default function OrderDetail() {
   const pathname = usePathname();
   const router = useRouter();
   const [chequeId, setChequeId] = useState("");
+  const [emailTrackingRefresh, setEmailTrackingRefresh] = useState(0);
   const [copiedId, setCopiedId] = useState(null);
   const [modal, setModal] = useState({
     type: "", // addCheque , editCheque
@@ -415,6 +417,7 @@ export default function OrderDetail() {
       if (res?.data?.status === "success") {
         success_toaster("Invoice Send Successfully");
         reFetch();
+        setEmailTrackingRefresh((n) => n + 1);
       } else {
         throw new Error(res?.data?.message || "An unexpected error occurred.");
       }
@@ -793,26 +796,14 @@ export default function OrderDetail() {
                   </div>
                 </div>
 
-                <div>
-                  <p className="font-semibold">
-                    Invoice:{" "}
-                    {data?.data?.order?.invoiceDate
-                      ? dayjs(data?.data?.order?.invoiceDate).format(
-                          "MM/DD/YYYY"
-                        )
-                      : "Not Sent"}
-                  </p>
-                  {data?.data?.order?.invoiceReminder &&
-                    data?.data?.order?.invoiceDate && (
-                      <p className="font-semibold">
-                        Invoice Reminder:{" "}
-                        {dayjs(data?.data?.order?.invoiceReminder).format(
-                          "MM/DD/YYYY"
-                        )}
-                      </p>
-                    )}
-                </div>
               </div>
+
+              <InvoiceEmailTracking
+                orderType="customer"
+                orderId={orderID}
+                order={data?.data?.order}
+                refreshKey={emailTrackingRefresh}
+              />
 
               <div
                 className="w-full grid xl:grid-cols-2 gap-10 xl:gap-20 py-4 px-4 2xl:px-8 space-y-4 font-inter border border-borderColor bg-white shadow-tableShadow rounded-sm"

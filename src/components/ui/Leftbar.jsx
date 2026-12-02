@@ -49,6 +49,7 @@ import { requestDeviceToken } from "@/utilities/requestFCMToken";
 import { hasPermission } from "@/utilities/Permission";
 import { LEFTBAR } from "@/components/ui/leftbar.testid";
 import { EXPAND_ALL, SidebarSearchInput, firstVisibleNavLink, useSidebarNavFilter } from "@/components/ui/SidebarSearch";
+import GlobalSearch from "@/components/ui/GlobalSearch";
 import { subscribeEmployeeStripeConnected } from "@/utilities/stripeSyncChannel";
 import { supplierNavCount, supplierNavTotal } from "@/utilities/supplierAllOrders";
 import { SUB_ADMIN_PROFILE_PATH, hasDashboardView, canSeeModule, canSeePartnerOrdersModule, canSeeCustomerOrdersModule, canSeeQuickbooksInvoicesModule, canSeeReportManagement, canAccessFeatureScope } from "@/utilities/subAdminNav";
@@ -722,6 +723,7 @@ export default function Leftbar(props) {
         </button>
       </div>
 
+      {["admin", "salesRepresentative", "supplier"].includes(userType) && <GlobalSearch userType={userType} />}
       {userType && (
         <SidebarSearchInput
           value={navSearch}

@@ -4,6 +4,7 @@ import { loginSchema } from "@/schema";
 import ErrorHandler from "@/utilities/ErrorHandler";
 import { getMessagingInstance, onMessage } from "@/utilities/firebase";
 import { loginAPI } from "@/utilities/PostAPI";
+import { getTrustedDeviceToken } from "@/utilities/trustedDevice";
 import { requestDeviceToken } from "@/utilities/requestFCMToken";
 import { error_toaster, success_toaster, info_toaster } from "@/utilities/Toaster";
 import { BASE_URL, RECAPTCHA_SITE_KEY, RETURN_URL } from "@/utilities/URL";
@@ -102,6 +103,8 @@ export default function SignIn() {
               email: values.email,
               password: values.password,
               tokenId: localStorage.getItem("devToken"),
+              // Browser trusted after an earlier two-factor code: no code needed (30 days).
+              trustedDeviceToken: getTrustedDeviceToken() || undefined,
             },
             { suppressSuccessToast: true }
           );

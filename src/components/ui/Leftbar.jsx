@@ -1158,6 +1158,7 @@ export default function Leftbar(props) {
               active={
                 pathname === "/subscription" ||
                 pathname === "/purchased" ||
+                pathname === "/machines" ||
                 pathname === "/addons"
               }
               data-testid={LEFTBAR.subscriptionManagementSection}
@@ -1194,6 +1195,11 @@ export default function Leftbar(props) {
                       "machineSubscriptions",
                       "Purchased"
                     )}
+                  />
+                  <ListItems
+                    title="Machines"
+                    to="/machines"
+                    data-testid={LEFTBAR.listItem("machines", "Machines")}
                   />
                   <ListItems
                     title="Addons"

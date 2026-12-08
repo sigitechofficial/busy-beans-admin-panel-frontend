@@ -122,6 +122,7 @@ const PATH_PERMISSIONS = [
   { prefix: "/subscription-requests", permissions: ["subscription_view"] },
   { prefix: "/subscription", permissions: ["subscription_view"] },
   { prefix: "/purchased", permissions: ["subscription_view"] },
+  { prefix: "/machines", permissions: ["subscription_view"] },
   { prefix: "/addons", permissions: ["subscription_view"] },
   { prefix: "/add-ons", permissions: ["subscription_view"] },
   { prefix: "/all-invoices", permissions: ["invoice_view"] },

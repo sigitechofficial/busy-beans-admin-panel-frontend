@@ -2,6 +2,7 @@
 export const dynamic = "force-dynamic";
 import BackButton from "@/components/ui/BackButton";
 import OrderActivity from "@/components/order/OrderActivity";
+import OrderMachines from "@/components/machines/OrderMachines";
 import CusSupInformationCard from "@/components/ui/CusSupInformationCard";
 import { RiArrowDownSLine } from "react-icons/ri";
 import Loader from "@/components/ui/Loader";
@@ -2219,6 +2220,9 @@ export default function OrderDetail() {
             )}
           </form>
         </Dialog>
+        <div className="px-6 2xl:px-12 pb-4">
+          <OrderMachines orderId={orderID} />
+        </div>
         <div className="px-6 2xl:px-12 pb-10">
           <OrderActivity orderType="customer" orderId={orderID} />
         </div>

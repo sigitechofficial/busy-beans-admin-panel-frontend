@@ -57,10 +57,13 @@ export default function VerifyLoginOtp() {
       const suffix = getTypeSuffix(loginOtpType);
       const res = await PostAPI(`api/v1/admin/resend-otp${suffix}`, {
         email: loginOtpEmail,
-        context: "login",
+        context: loginOtpContext || "login",
+        on: loginOtpContext || "login",
       });
-      if (res?.data?.status === "success" || res?.data?.status === true) {
-        success_toaster(res?.data?.message || "OTP sent successfully");
+      // A new sign-in code comes back as "temporary-block" (same as the first one), not "success".
+      const status = res?.data?.status;
+      if (status === "success" || status === true || status === "temporary-block") {
+        success_toaster("A new code was sent to your email.");
       } else {
         throw new Error(res?.data?.message || "Unable to resend OTP.");
       }

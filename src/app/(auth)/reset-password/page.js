@@ -58,7 +58,10 @@ export default function ResetPassword() {
             id: userID,
             password: passwords?.newPassword,
             tokenId: localStorage.getItem("devToken"),
-            entity: localStorage.getItem("loginOtpEntity") || undefined,
+            entity:
+              localStorage.getItem("forgotOtpEntity") ||
+              localStorage.getItem("loginOtpEntity") ||
+              undefined,
           }
         );
         if (res?.data?.status === "success") {

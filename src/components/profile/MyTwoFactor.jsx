@@ -5,7 +5,8 @@ import api from "@/utilities/StatusErrorHandler";
 
 /**
  * The signed-in person's own two-step verification (emailed code at sign-in on a new device).
- * Turning it off asks for the current password. The main admin's switches still come first.
+ * Turning it off asks for the current password. Locked (with the reason shown) while the main admin
+ * has turned the group off, or made it compulsory without allowing this person to turn theirs off.
  * Backed by GET/PATCH api/v1/admin/my-two-factor.
  */
 export default function MyTwoFactor() {
@@ -36,7 +37,17 @@ export default function MyTwoFactor() {
     }
   };
 
-  const on = Boolean(state?.enabled);
+  // The switch shows what really happens at sign-in; while the main admin has locked it, it cannot be changed.
+  const locked = Boolean(state?.locked);
+  const on = locked ? Boolean(state?.getsCode) : Boolean(state?.enabled);
+  let note = null;
+  if (state?.lockReason === "required") {
+    note = "The main admin has made two-step verification compulsory for your account, so you can't turn it off.";
+  } else if (state?.lockReason === "off") {
+    note = "The main admin has turned two-step verification off for your group, so no code is asked right now.";
+  } else if (state?.mode === "required" && state?.allowedToDisable) {
+    note = "Two-step verification is compulsory, but the main admin has allowed you to turn yours off.";
+  }
 
   return (
     <div className="w-full mt-6 rounded-lg border border-gray-200 bg-white p-5 shadow-sm font-inter" data-testid="my-two-factor">
@@ -47,16 +58,14 @@ export default function MyTwoFactor() {
           <p className="mt-1 text-gray-500">
             When on, you enter a code sent to your email when you sign in on a new device.
           </p>
-          {state && !state.groupOn ? (
-            <p className="mt-1 text-amber-700">The main admin has turned two-step verification off for everyone in your group, so no code is asked right now.</p>
-          ) : null}
+          {note ? <p className="mt-1 text-amber-700" data-testid="my-two-factor-note">{note}</p> : null}
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={on}
           aria-label="Two-step verification for my account"
-          disabled={!state || saving}
+          disabled={!state || saving || locked}
           onClick={() => (on ? setAskPassword(true) : save(true))}
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${
             on ? "bg-theme" : "bg-gray-300"

@@ -13,11 +13,13 @@ import Loader from "@/components/ui/Loader";
 import BackButton from "@/components/ui/BackButton";
 import { isStoredSubAdmin, SUB_ADMIN_PROFILE_PATH } from "@/utilities/subAdminNav";
 import SecuritySettings from "@/components/profile/SecuritySettings";
+import MyTwoFactor from "@/components/profile/MyTwoFactor";
 
 export default function Profile() {
   const router = useRouter();
   const [userType, setUserType] = useState("");
   const [isEmployee, setIsEmployee] = useState(false);
+  const [isSubAdmin, setIsSubAdmin] = useState(false);
   const [userID, setUserID] = useState(null);
   const [form, setForm] = useState({
     name: "",
@@ -51,6 +53,7 @@ export default function Profile() {
       setUserType(localStorage.getItem("userType") ?? "");
       setUserID(localStorage.getItem("userID") ?? null);
       setIsEmployee(localStorage.getItem("isEmployee") === "true");
+      setIsSubAdmin(localStorage.getItem("isSubAdmin") === "true");
     }
   }, [router]);
 
@@ -424,7 +427,8 @@ export default function Profile() {
               )}
             </div>
           </form>
-          {userType === "admin" && !isEmployee && <SecuritySettings />}
+          {(userType === "admin" || userType === "salesRepresentative") && <MyTwoFactor />}
+          {userType === "admin" && !isEmployee && !isSubAdmin && <SecuritySettings />}
         </div>
       </div>
     </div>

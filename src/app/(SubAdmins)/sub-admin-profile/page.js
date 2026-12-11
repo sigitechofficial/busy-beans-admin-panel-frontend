@@ -11,6 +11,7 @@ import { PatchAPI } from "@/utilities/PatchAPI";
 import Loader from "@/components/ui/Loader";
 import ErrorHandler from "@/utilities/ErrorHandler";
 import { isStoredSubAdmin } from "@/utilities/subAdminNav";
+import MyTwoFactor from "@/components/profile/MyTwoFactor";
 
 const inputClass =
   "border border-borderColor text-black focus:border-black placeholder:text-secondary rounded-[4px] outline-none px-2.5 py-3";
@@ -209,6 +210,7 @@ export default function SubAdminProfile() {
             </div>
           </form>
         </div>
+        <MyTwoFactor />
       </div>
     </div>
   );

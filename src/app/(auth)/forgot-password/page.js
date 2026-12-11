@@ -48,6 +48,8 @@ export default function ForgotPassword() {
           localStorage.setItem("userEmail", res?.data?.data?.email);
           localStorage.setItem("userID", res?.data?.data?.id);
           localStorage.setItem("userType", userType?.label);
+          // Which kind of account the code was sent to (sub-admin, employee…): ids repeat across tables.
+          localStorage.setItem("forgotOtpEntity", res?.data?.data?.entity || "");
         //   localStorage.setItem("otpStatus", "forgotPassword");
           success_toaster("OTP send successfully");
         } else {

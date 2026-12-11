@@ -25,12 +25,17 @@ const SWITCHES = [
 export default function SecuritySettings() {
   const [settings, setSettings] = useState(null);
   const [saving, setSaving] = useState("");
+  const [offPeople, setOffPeople] = useState(null);
 
   useEffect(() => {
     api
       .get("api/v1/admin/security-settings")
       .then((res) => setSettings(res?.data?.data || null))
       .catch(() => setSettings(null));
+    api
+      .get("api/v1/admin/security-settings/two-factor-off")
+      .then((res) => setOffPeople(res?.data?.data?.people || []))
+      .catch(() => setOffPeople(null));
   }, []);
 
   const toggle = async (key, offWarning) => {
@@ -85,6 +90,22 @@ export default function SecuritySettings() {
         A device trusted with &ldquo;Remember this device&rdquo; skips the code for 30 days. Suppliers sign in with a password only.
       </p>
       {!settings ? <p className="mt-2 text-xs text-gray-400">Loading…</p> : null}
+      {offPeople ? (
+        <div className="mt-4 border-t pt-4 text-sm" data-testid="two-factor-off-list">
+          <p className="font-medium text-gray-900">People who turned off their own two-step verification</p>
+          {offPeople.length ? (
+            <ul className="mt-2 space-y-1 text-gray-700">
+              {offPeople.map((p) => (
+                <li key={`${p.type}-${p.id}`}>
+                  {p.name || "—"} <span className="text-gray-500">({p.type}, {p.email})</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-gray-500">Nobody. Everyone gets a code at sign-in.</p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

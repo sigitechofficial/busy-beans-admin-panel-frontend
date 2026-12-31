@@ -25,6 +25,7 @@ import {
   MdLeaderboard,
   MdPerson,
   MdCampaign,
+  MdOpenInNew,
 } from "react-icons/md";
 import { FaAngleDown, FaAngleRight, FaAngleUp } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
@@ -66,18 +67,18 @@ export default function Leftbar(props) {
   const [isSubAdmin, setIsSubAdmin] = useState(false);
 
   /**
-   * Opens the Campaign Builder signed in as this admin. The tab is opened synchronously (so
+   * Opens a Campaign Builder page ("blogs" or "landing-pages") signed in as this admin. The tab is opened synchronously (so
    * popup blockers allow it), then pointed at /admin/sso with a one-time code from the API.
    * Falls back to the builder's normal login page if the code can't be issued.
    */
-  const openCampaignBuilder = async () => {
+  const openCampaignBuilder = async (page) => {
     const tab = window.open("about:blank", "_blank");
     if (tab) tab.opener = null;
     let target = `${CAMPAIGN_BUILDER_URL}/admin/login`;
     try {
       const res = await PostAPI("api/v1/admin/marketing-sso/code", {}, "", { suppressSuccessToast: true });
       const code = res?.data?.data?.code;
-      if (code) target = `${CAMPAIGN_BUILDER_URL}/admin/sso?code=${encodeURIComponent(code)}`;
+      if (code) target = `${CAMPAIGN_BUILDER_URL}/admin/sso?code=${encodeURIComponent(code)}&page=${page}`;
     } catch {
       error_toaster("Could not sign you in to the Campaign Builder automatically.");
     }
@@ -325,6 +326,10 @@ export default function Leftbar(props) {
       status: false,
     },
     pullouts: {
+      tab: "",
+      status: false,
+    },
+    marketing: {
       tab: "",
       status: false,
     },
@@ -1854,15 +1859,42 @@ export default function Leftbar(props) {
               </>
             )}
 
-          {/* Admin → Campaign Builder: single sign-on with a one-time code (60 s, single use) */}
+          {/* Marketing: Campaign Builder pages, signed in with a one-time code (60 s, single use) */}
           {!isSubAdmin && CAMPAIGN_BUILDER_URL && (
-            <ListHead
-              title="Campaign Builder"
-              Icon={MdCampaign}
-              onClick={openCampaignBuilder}
-              active={false}
-              data-testid={LEFTBAR.campaignBuilder}
-            />
+            <>
+              <ListHead
+                title="Marketing"
+                Icon={MdCampaign}
+                onClick={() => handleActive("marketing", active?.marketing?.status)}
+                status={active?.marketing?.status}
+                Angle={FaAngleRight}
+                data-testid={LEFTBAR.marketingSection}
+              />
+              {active?.marketing?.status && (
+                <>
+                  <div className="m-2 relative space-y-1">
+                    {[
+                      ["Blogs", "blogs"],
+                      ["Landing Pages", "landing-pages"],
+                    ].map(([title, page]) => (
+                      <button
+                        key={page}
+                        type="button"
+                        onClick={() => openCampaignBuilder(page)}
+                        data-testid={LEFTBAR.listItem("marketing", title)}
+                        data-nav-item=""
+                        data-nav-title={title}
+                        className="w-full flex justify-between items-center min-h-[44px] py-3 px-3 rounded-lg font-inter font-medium text-black hover:bg-theme hover:text-white active:scale-[0.98] duration-200 touch-manipulation md:min-h-0 md:py-2 md:px-2"
+                      >
+                        {title}
+                        <MdOpenInNew size={16} aria-label="opens in a new tab" />
+                      </button>
+                    ))}
+                  </div>
+                  <hr className="w-full" />
+                </>
+              )}
+            </>
           )}
 
           <div className="mx-2 pb-7">

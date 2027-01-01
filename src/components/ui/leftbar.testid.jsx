@@ -30,6 +30,7 @@ const LEFTBAR = {
   walletManagementSection: "wallet-management-section",
   quotationManagementSection: "quotation-management-section",
   pulloutsManagementSection: "pullouts-management-section",
+  marketingSection: "marketing-section",
 
   // List items inside each section
   listItem: (section, title) =>
@@ -46,7 +47,6 @@ const LEFTBAR = {
   stripeActionButton: "stripe-action-button",
   notificationsButton: "notifications-button",
   notificationsAlert: "notifications-alert",
-  campaignBuilder: "campaign-builder",
   employeeStripeDashboard: "employee-stripe-dashboard",
 };
 

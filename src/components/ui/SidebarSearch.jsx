@@ -83,10 +83,10 @@ export function useSidebarNavFilter(rootRef, query, emptyRef) {
   });
 }
 
-/** First visible menu link (Enter in the search box opens it). */
+/** First visible menu entry (Enter in the search box opens it). */
 export function firstVisibleNavLink(root) {
   if (!root) return null;
-  return [...root.querySelectorAll("[data-nav-head] a[href], a[data-nav-item][href]")].find((a) => {
+  return [...root.querySelectorAll("[data-nav-head] a[href], a[data-nav-item][href], button[data-nav-item]")].find((a) => {
     if (a.getAttribute("href") === "#") return false;
     for (let el = a; el && el !== root; el = el.parentElement) if (el.style.display === "none") return false;
     return true;
